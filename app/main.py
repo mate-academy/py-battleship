@@ -117,6 +117,8 @@ class Battleship:
                         print("x")
                     elif not self.ships[ship_index].decks[deck_index].is_alive:
                         print("*", end=" ")
-                    print(u"\u25A1", end=" ")
-                print("~", end=" ")
+                    elif self.ships[ship_index].decks[deck_index].is_alive:
+                        print(u"\u25A1", end=" ")
+                    else:
+                        print("~", end=" ")
             print("\n")
