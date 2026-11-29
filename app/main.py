@@ -4,9 +4,6 @@ class Deck:
         self.column = column
         self.is_alive = is_alive
 
-    def __iter__(self) -> tuple:
-        return iter((self.row, self.column))
-
 
 class Ship:
     def __init__(self, start: tuple, end: tuple,
@@ -44,6 +41,7 @@ class Ship:
         for index, deck in enumerate(self.decks):
             if deck.row == row and deck.column == column:
                 return index
+        raise ValueError("Deck not found!")
 
     def fire(self, row: int, column: int) -> None:
         index = self.get_deck(row, column)
@@ -58,9 +56,9 @@ class Battleship:
         self.ships = (
             self._validate_field([Ship(ship[0], ship[1]) for ship in ships]))
         self.field = {}
-        for ship in self.ships:
+        for ship_index, ship in enumerate(self.ships):
             for deck in ship.decks:
-                self.field[(deck.row, deck.column)] = self.ships.index(ship)
+                self.field[(deck.row, deck.column)] = ship_index
 
     @classmethod
     def _validate_field(cls, ships: list) -> list:
@@ -80,9 +78,9 @@ class Battleship:
         occupied = {}
         for ship in ships:
             for coord in ship.decks:
-                if coord in occupied:
-                    raise ValueError("Ships cannot overlap!")
                 coordinate = (coord.row, coord.column)
+                if coordinate in occupied:
+                    raise ValueError("Ships cannot overlap!")
                 occupied[coordinate] = ship
 
             for (row, col), current_ship in occupied.items():
@@ -98,7 +96,7 @@ class Battleship:
         return ships
 
     def fire(self, location: tuple) -> str:
-        if location not in self.field.keys():
+        if location not in self.field:
             return "Miss!"
         ship_index = self.field[location]
         self.ships[ship_index].fire(location[0], location[1])
@@ -112,13 +110,13 @@ class Battleship:
                 if (row, column) in self.field.keys():
                     ship_index = self.field[(row, column)]
                     deck_index = (
-                        self.ships[ship_index].decks.index((row, column)))
+                        self.ships[ship_index].get_deck(row, column))
                     if self.ships[ship_index].is_drowned:
-                        print("x")
+                        print("x", end=" ")
                     elif not self.ships[ship_index].decks[deck_index].is_alive:
                         print("*", end=" ")
                     elif self.ships[ship_index].decks[deck_index].is_alive:
                         print(u"\u25A1", end=" ")
-                    else:
-                        print("~", end=" ")
+                else:
+                    print("~", end=" ")
             print("\n")
