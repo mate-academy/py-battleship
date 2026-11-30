@@ -17,11 +17,13 @@ class Ship:
     ) -> None:
         self.is_drowned = is_drowned
         if end[0] == start[0]:
-            length = end[1] - start[1]
-            decks = [(start[0], start[1] + i) for i in range(length + 1)]
+            length = abs(end[1] - start[1])
+            left = min(end[1], start[1])
+            decks = [(start[0], left + i) for i in range(length + 1)]
         elif end[1] == start[1]:
-            length = end[0] - start[0]
-            decks = [(start[0] + i, start[1]) for i in range(length + 1)]
+            length = abs(end[0] - start[0])
+            bottom = min(end[0], start[0])
+            decks = [(bottom + i, start[1]) for i in range(length + 1)]
         self.decks = [Deck(coord[0], coord[1]) for coord in decks]
 
     def get_deck(self, row: int, column: int) -> Deck:
@@ -37,7 +39,7 @@ class Ship:
                 return "Hit!"
             self.is_drowned = True
             return "Sunk!"
-        return "You have already shot this deck"
+        return "Miss!"
 
 
 class Battleship:
