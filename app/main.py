@@ -1,3 +1,9 @@
+from collections import Counter
+from collections.abc import Iterable
+
+Location = tuple[int, int]
+
+
 class Deck:
     def __init__(self, row: int, column: int, is_alive: bool = True) -> None:
         self.row = row
@@ -11,6 +17,11 @@ class Ship:
         self.end = end
         self.is_drowned = is_drowned
         self.decks = []
+        start_row, start_column = start
+        end_row, end_column = end
+
+        start_row, end_row = sorted((start_row, end_row))
+        start_column, end_column = sorted((start_column, end_column))
 
         start_row, start_column = start
         end_row, end_column = end
@@ -40,14 +51,35 @@ class Ship:
 
 
 class Battleship:
-    def __init__(self, ships: str) -> None:
+    def __init__(self, ships: Iterable[tuple[Location, Location]]) -> None:
         self.field = {}
+        fleet = []
 
         for start, end in ships:
             ship = Ship(start, end)
+            fleet.append(ship)
 
             for deck in ship.decks:
                 self.field[(deck.row, deck.column)] = ship
+
+        self._validate_field(fleet)
+
+    def _validate_field(self, fleet: list[Ship]) -> None:
+        if len(fleet) != 10:
+            raise ValueError("The fleet must contain exactly 10 ships.")
+
+        lengths = Counter(len(ship.decks) for ship in fleet)
+        if lengths != {1: 4, 2: 3, 3: 2, 4: 1}:
+            raise ValueError("Incorrect number of ships by length.")
+
+        for ship in fleet:
+            for deck in ship.decks:
+                for row in range(deck.row - 1, deck.row + 2):
+                    for column in range(deck.column - 1, deck.column + 2):
+                        neighbor = self.field.get((row, column))
+
+                        if neighbor is not None and neighbor is not ship:
+                            raise ValueError("Ships touch or overlap.")
 
     def fire(self, location: tuple) -> None:
         ship = self.field.get(location)
