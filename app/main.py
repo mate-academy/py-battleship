@@ -20,18 +20,18 @@ class Ship:
         start_row, start_column = start
         end_row, end_column = end
 
-        start_row, end_row = sorted((start_row, end_row))
-        start_column, end_column = sorted((start_column, end_column))
-
         start_row, start_column = start
         end_row, end_column = end
-        if start_row == end_row:
-            for column in range(start_column, end_column + 1):
-                self.decks.append(Deck(start_row, column))
 
+        first_row, last_row = sorted((start_row, end_row))
+        first_column, last_column = sorted((start_column, end_column))
+
+        if first_row == last_row:
+            for column in range(first_column, last_column + 1):
+                self.decks.append(Deck(first_row, column))
         else:
-            for row in range(start_row, end_row + 1):
-                self.decks.append(Deck(row, start_column))
+            for row in range(first_row, last_row + 1):
+                self.decks.append(Deck(row, first_column))
 
     def get_deck(self, row: int, column: int) -> None:
         for deck in self.decks:
