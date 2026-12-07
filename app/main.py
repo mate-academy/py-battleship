@@ -15,10 +15,10 @@ class Ship:
         self,
         start: tuple[int, int],
         end: tuple[int, int],
-        is_drowned: bool = False,
     ) -> None:
-        self.is_drowned = is_drowned
         self.decks: list[Deck] = []
+        self.is_drowned: bool = False
+
         row_start = min(start[0], end[0])
         row_end = max(start[0], end[0])
         col_start = min(start[1], end[1])
@@ -38,17 +38,15 @@ class Ship:
                 return deck
         return None
 
-    def fire(
-            self,
-            row: int,
-            column: int
-    ) -> str:
+    def fire(self, row: int, column: int) -> str:
         deck = self.get_deck(row, column)
         if deck is None:
             return "Miss!"
 
         deck.is_alive = False
-        if all(not d.is_alive for d in self.decks):
+        if not self.is_drowned and all(
+                not d.is_alive for d in self.decks
+        ):
             self.is_drowned = True
             return "Sunk!"
 
