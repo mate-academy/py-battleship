@@ -12,13 +12,14 @@ class Ship:
             end: list[int],
             is_drowned: bool = False
     ) -> None:
-        self.start = start
-        self.end = end
         self.is_drowned = is_drowned
         self.decks = []
 
         start_row, start_column = start
         end_row, end_column = end
+
+        if start_row != end_row and start_column != end_column:
+            raise ValueError("Ship must be horizontal or vertical")
 
         if start_row == end_row:  # horizontal ship
             for col in range(min(start_column, end_column),
@@ -35,7 +36,7 @@ class Ship:
                 return deck
         return None
 
-    def fire(self, row: int, column: int) -> bool | None:
+    def fire(self, row: int, column: int) -> None:
         deck = self.get_deck(row, column)
         if deck is None or not deck.is_alive:
             return None
@@ -45,22 +46,22 @@ class Ship:
 
 
 class Battleship:
-    def __init__(self, ships: list[Ship]) -> None:
-        self.field = {}
+    def __init__(self, ships: list) -> None:
+        self.field = [[None for _ in range(10)] for _ in range(10)]
         self.ships = []
         for start, end in ships:
             ship = Ship(start, end)
             self.ships.append(ship)
             for deck in ship.decks:
-                self.field[(deck.row, deck.column)] = ship
+                self.field[deck.row][deck.column] = ship
         self._validate_field()
 
     def fire(self, location: tuple) -> str:
-        if location not in self.field:
+        row, col = location
+        ship = self.field[row][col]
+        if ship is None:
             return "Miss!"
-        ship = self.field[location]
-        row, column = location
-        ship.fire(row, column)
+        ship.fire(row, col)
         if ship.is_drowned:
             return "Sunk!"
         return "Hit!"
@@ -69,19 +70,17 @@ class Battleship:
         for row in range(10):
             line = []
             for column in range(10):
-                if (row, column) not in self.field:
+                ship = self.field[row][column]
+                if ship is None:
                     line.append("~")
                     continue
-                ship = self.field[(row, column)]
                 deck = ship.get_deck(row, column)
-
                 if ship.is_drowned:
                     line.append("x")
                 elif deck.is_alive:
                     line.append("□")
                 else:
                     line.append("*")
-
             print(" ".join(line))
 
     def _validate_field(self) -> None:
@@ -102,16 +101,21 @@ class Battleship:
         self._validate_neighbors()
 
     def _validate_neighbors(self) -> None:
-        for position, ship in self.field.items():
-            row, col = position
-            for dr in (-1, 0, 1):
-                for dc in (-1, 0, 1):
-                    if dr == 0 and dc == 0:
-                        continue
-                    neighbour = (row + dr, col + dc)
-                    if neighbour in self.field:
-                        other_ship = self.field[neighbour]
-                        if other_ship is not ship:
+        for row in range(10):
+            for col in range(10):
+                ship = self.field[row][col]
+                if ship is None:
+                    continue
+                for dr in (-1, 0, 1):
+                    for dc in (-1, 0, 1):
+                        if dr == 0 and dc == 0:
+                            continue
+                        new_row = row + dr
+                        new_col = col + dc
+                        if not (0 <= new_row < 10 and 0 <= new_col < 10):
+                            continue
+                        neighbour = self.field[new_row][new_col]
+                        if neighbour is not None and neighbour is not ship:
                             raise ValueError(
                                 "ships shouldn't be located in the "
                                 "neighboring cells (even if cells are "
