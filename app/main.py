@@ -27,9 +27,11 @@ class Ship:
             ship_size = abs(self.end[1] - self.start[1]) + 1
             for cell in range(ship_size):
                 if self.start[1] < self.end[1]:
-                    self.decks.append(Deck(self.start[0], self.start[1] + cell))
+                    self.decks.append(Deck(self.start[0],
+                                           self.start[1] + cell))
                 else:
-                    self.decks.append(Deck(self.start[0], self.start[1] - cell))
+                    self.decks.append(Deck(self.start[0],
+                                           self.start[1] - cell))
         else:
             self.decks.append(Deck(self.start[0], self.end[1]))
 
@@ -59,8 +61,8 @@ class Battleship:
         self.ships = ships
         self.field = {}
 
-        for sh in ships:
-            ship = Ship(sh[0], sh[1])
+        for shi in ships:
+            ship = Ship(shi[0], shi[1])
             for deck in ship.decks:
                 self.field[(deck.row, deck.column)] = ship
 
