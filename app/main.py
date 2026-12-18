@@ -8,8 +8,8 @@ class Deck:
 
 class Ship:
 
-    def __init__(self, start: tuple, end: tuple, is_drowned: bool = False) \
-            -> None:
+    def __init__(self, start: tuple, end: tuple,
+                 is_drowned: bool = False) -> None:
 
         self.start = start
         self.end = end
@@ -19,11 +19,17 @@ class Ship:
         if self.start[0] != self.end[0]:
             ship_size = abs(self.end[0] - self.start[0]) + 1
             for cell in range(ship_size):
-                self.decks.append(Deck(self.start[0] + cell, self.end[1]))
+                if self.start[0] < self.end[0]:
+                    self.decks.append(Deck(self.start[0] + cell, self.end[1]))
+                else:
+                    self.decks.append(Deck(self.start[0] - cell, self.end[1]))
         elif self.start[1] != self.end[1]:
             ship_size = abs(self.end[1] - self.start[1]) + 1
             for cell in range(ship_size):
-                self.decks.append(Deck(self.start[0], self.start[1] + cell))
+                if self.start[1] < self.end[1]:
+                    self.decks.append(Deck(self.start[0], self.start[1] + cell))
+                else:
+                    self.decks.append(Deck(self.start[0], self.start[1] - cell))
         else:
             self.decks.append(Deck(self.start[0], self.end[1]))
 
@@ -57,6 +63,9 @@ class Battleship:
             ship = Ship(sh[0], sh[1])
             for deck in ship.decks:
                 self.field[(deck.row, deck.column)] = ship
+
+        if not self._validate_field():
+            raise ValueError("Invalid field")
 
     def fire(self, location: tuple) -> str:
 
