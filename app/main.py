@@ -1,3 +1,6 @@
+from pygments.lexers import q
+
+
 class Deck:
     def __init__(self, row: int, column: int, is_alive: bool = True) -> None:
         self.row = row
@@ -79,3 +82,41 @@ class Battleship:
                 print(element, end=" ")
 
             print()
+
+    def _validate_field(self) -> None:
+        single_deck_ships = 0
+        double_deck_ships = 0
+        three_deck_ships = 0
+        four_deck_ship = 0
+
+        for ship in set(self.field.values()):
+            deck_count = len(ship.decks)
+            if deck_count == 1:
+                single_deck_ships += 1
+            elif deck_count == 2:
+                double_deck_ships += 1
+            elif deck_count == 3:
+                three_deck_ships += 1
+            elif deck_count == 4:
+                four_deck_ship += 1
+            else:
+                raise ValueError("Invalid deck count")
+
+        if (
+            single_deck_ships != 4 or
+            double_deck_ships != 3 or
+            three_deck_ships != 2 or
+            four_deck_ship != 1
+        ):
+            raise ValueError("Invalid ships count")
+
+        for (row, column), ship in self.field.items():
+            for row_dislocation in range(-1, 2):
+                for column_dislocation in range(-1, 2):
+                    neighbor = (row + row_dislocation, column + column_dislocation)
+
+                    if (
+                        neighbor in self.field and
+                        self.field[neighbor] is not ship
+                    ):
+                        raise ValueError("Invalid ship location")
