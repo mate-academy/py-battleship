@@ -1,34 +1,125 @@
 class Deck:
-    def __init__(self, row, column, is_alive=True):
-        pass
+    def __init__(self, row: int, column: int, is_alive: bool = True) -> None:
+        self.row = row
+        self.column = column
+        self.is_alive = is_alive
 
 
 class Ship:
-    def __init__(self, start, end, is_drowned=False):
-        # Create decks and save them to a list `self.decks`
-        pass
+    def __init__(
+            self,
+            start: tuple[int, int],
+            end: tuple[int, int],
+            is_drowned: bool = False
+    ) -> None:
+        self.is_drowned = is_drowned
+        self.decks = []
 
-    def get_deck(self, row, column):
-        # Find the corresponding deck in the list
-        pass
+        if start[0] == end[0]:
+            for i in range(start[1], end[1] + 1):
+                self.decks.append(Deck(start[0], i))
 
-    def fire(self, row, column):
-        # Change the `is_alive` status of the deck
-        # And update the `is_drowned` value if it's needed
-        pass
+        elif start[1] == end[1]:
+            for i in range(start[0], end[0] + 1):
+                self.decks.append(Deck(i, start[1]))
+
+    def get_deck(self, row: int, column: int) -> Deck | None:
+        for deck in self.decks:
+            if row == deck.row and column == deck.column:
+                return deck
+
+        return None
+
+    def fire(self, row: int, column: int) -> None:
+        deck = self.get_deck(row, column)
+        if deck is not None:
+            deck.is_alive = False
+
+        if all(not deck.is_alive for deck in self.decks):
+            self.is_drowned = True
 
 
 class Battleship:
-    def __init__(self, ships):
-        # Create a dict `self.field`.
-        # Its keys are tuples - the coordinates of the non-empty cells,
-        # A value for each cell is a reference to the ship
-        # which is located in it
-        pass
+    def __init__(self, ships: list[tuple]) -> None:
+        self.field = {}
 
-    def fire(self, location: tuple):
-        # This function should check whether the location
-        # is a key in the `self.field`
-        # If it is, then it should check if this cell is the last alive
-        # in the ship or not.
-        pass
+        for ship in ships:
+            the_ship = Ship(ship[0], ship[1])
+            for deck in the_ship.decks:
+                location = (deck.row, deck.column)
+                if location in self.field:
+                    raise ValueError("Duplicate ship location")
+                self.field[location] = the_ship
+
+        self._validate_field()
+
+    def fire(self, location: tuple[int, int]) -> str:
+        if location in self.field:
+            ship = self.field[location]
+            ship.fire(location[0], location[1])
+            if ship.is_drowned:
+                return "Sunk!"
+
+            return "Hit!"
+
+        return "Miss!"
+
+    def print_field(self) -> None:
+        for row in range(0, 10):
+            for column in range(0, 10):
+                element = "~"
+
+                if (row, column) in self.field:
+                    ship = self.field[(row, column)]
+                    deck = ship.get_deck(row, column)
+                    if ship.is_drowned:
+                        element = "x"
+                    elif deck is not None:
+                        if not deck.is_alive:
+                            element = "*"
+                        else:
+                            element = "□"
+
+                print(element, end=" ")
+
+            print()
+
+    def _validate_field(self) -> None:
+        single_deck_ships = 0
+        double_deck_ships = 0
+        three_deck_ships = 0
+        four_deck_ship = 0
+
+        for ship in set(self.field.values()):
+            deck_count = len(ship.decks)
+            if deck_count == 1:
+                single_deck_ships += 1
+            elif deck_count == 2:
+                double_deck_ships += 1
+            elif deck_count == 3:
+                three_deck_ships += 1
+            elif deck_count == 4:
+                four_deck_ship += 1
+            else:
+                raise ValueError("Invalid deck count")
+
+        if (
+            single_deck_ships != 4
+            or double_deck_ships != 3
+            or three_deck_ships != 2
+            or four_deck_ship != 1
+        ):
+            raise ValueError("Invalid ships count")
+
+        for (row, column), ship in self.field.items():
+            for row_offset in range(-1, 2):
+                for column_offset in range(-1, 2):
+                    neighbor = (
+                        row + row_offset, column + column_offset
+                    )
+
+                    if (
+                        neighbor in self.field
+                        and self.field[neighbor] is not ship
+                    ):
+                        raise ValueError("Invalid ship location")
