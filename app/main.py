@@ -23,15 +23,20 @@ class Ship:
             for i in range(start[0], end[0] + 1):
                 self.decks.append(Deck(i, start[1]))
 
+    def get_deck(self, row: int, column: int) -> Deck | None:
+        for deck in self.decks:
+            if row == deck.row and column == deck.column:
+                return deck
 
-    def get_deck(self, row, column):
-        # Find the corresponding deck in the list
-        pass
+        return None
 
-    def fire(self, row, column):
-        # Change the `is_alive` status of the deck
-        # And update the `is_drowned` value if it's needed
-        pass
+    def fire(self, row: int, column: int) -> None:
+        deck = self.get_deck(row, column)
+        if deck is not None:
+            deck.is_alive = False
+
+        if all(not deck.is_alive for deck in self.decks):
+            self.is_drowned = True
 
 
 class Battleship:
