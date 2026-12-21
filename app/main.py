@@ -53,7 +53,7 @@ class Battleship:
 
         self._validate_field()
 
-    def fire(self, location: tuple) -> str:
+    def fire(self, location: tuple[int, int]) -> str:
         if location in self.field:
             ship = self.field[location]
             ship.fire(location[0], location[1])
@@ -112,10 +112,10 @@ class Battleship:
             raise ValueError("Invalid ships count")
 
         for (row, column), ship in self.field.items():
-            for row_dislocation in range(-1, 2):
-                for column_dislocation in range(-1, 2):
+            for row_offset in range(-1, 2):
+                for column_offset in range(-1, 2):
                     neighbor = (
-                        row + row_dislocation, column + column_dislocation
+                        row + row_offset, column + column_offset
                     )
 
                     if (
