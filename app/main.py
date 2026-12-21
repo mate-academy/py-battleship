@@ -49,7 +49,12 @@ class Battleship:
         for ship in ships:
             the_ship = Ship(ship[0], ship[1])
             for deck in the_ship.decks:
-                self.field[(deck.row, deck.column)] = the_ship
+                location = (deck.row, deck.column)
+                if location in self.field:
+                    raise ValueError("Duplicate ship location")
+                self.field[location] = the_ship
+
+        self._validate_field()
 
 
     def fire(self, location: tuple) -> str:
