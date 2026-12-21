@@ -40,16 +40,42 @@ class Ship:
 
 
 class Battleship:
-    def __init__(self, ships):
-        # Create a dict `self.field`.
-        # Its keys are tuples - the coordinates of the non-empty cells,
-        # A value for each cell is a reference to the ship
-        # which is located in it
-        pass
+    def __init__(self, ships: list[tuple]) -> None:
+        self.field = {}
 
-    def fire(self, location: tuple):
-        # This function should check whether the location
-        # is a key in the `self.field`
-        # If it is, then it should check if this cell is the last alive
-        # in the ship or not.
-        pass
+        for ship in ships:
+            the_ship = Ship(ship[0], ship[1])
+            for deck in the_ship.decks:
+                self.field[(deck.row, deck.column)] = the_ship
+
+
+    def fire(self, location: tuple) -> str:
+        if location in self.field:
+            ship = self.field[location]
+            ship.fire(location[0], location[1])
+            if ship.is_drowned:
+                return "Sunk!"
+
+            return "Hit!"
+
+        return "Miss!"
+
+    def print_field(self) -> None:
+        for row in range(0, 10):
+            for column in range(0, 10):
+                element = "~"
+
+                if (row, column) in self.field:
+                    ship = self.field[(row, column)]
+                    deck = ship.get_deck(row, column)
+                    if ship.is_drowned:
+                        element = "x"
+                    elif deck is not None:
+                        if not deck.is_alive:
+                            element = "*"
+                        else:
+                            element = "□"
+
+                print(element, end=" ")
+
+            print()
