@@ -52,10 +52,12 @@ class Battleship:
     ) -> None:
         self.ships = [Ship(start, end) for start, end in ships]
         self._validate_field()
-        self.field: dict[tuple[int, int], Ship] = {}
+        self.field: list[list[Ship | None]] = [
+            [None] * 10 for _ in range(10)
+        ]
         for ship in self.ships:
             for deck in ship.decks:
-                self.field[(deck.row, deck.column)] = ship
+                self.field[deck.row][deck.column] = ship
 
     def _validate_field(self) -> None:
         lengths = Counter(len(ship.decks) for ship in self.ships)
@@ -81,7 +83,7 @@ class Battleship:
         for row in range(10):
             cells = []
             for column in range(10):
-                ship = self.field.get((row, column))
+                ship = self.field[row][column]
                 if ship is None:
                     cells.append("~")
                 else:
@@ -95,10 +97,13 @@ class Battleship:
             print(" ".join(cells))
 
     def fire(self, location: tuple[int, int]) -> str:
-        ship = self.field.get(location)
+        row, column = location
+        if not (0 <= row < 10 and 0 <= column < 10):
+            return "Miss!"
+        ship = self.field[row][column]
         if ship is None:
             return "Miss!"
-        return ship.fire(location[0], location[1])
+        return ship.fire(row, column)
 
 
 def random_battleship() -> Battleship:
