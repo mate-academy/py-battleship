@@ -40,27 +40,48 @@ class Ship:
                 return deck
         return None
 
+    def fire(self, row: int, column: int) -> str:
+        deck = self.get_deck(row, column)
+        if deck is None:
+            return "Miss!"
+        deck.is_alive = False
+        if all(not item.is_alive for item in self.decks):
+            return "Sunk!"
+        return "Hit!"
+
 
 class Battleship:
     def __init__(self, ships: list[Ship]) -> None:
         self.ships = ships
-        self.field = [
-            ["~" for _ in range(10)] for _ in range(10)
-        ]
+        self.field: dict[tuple[int, int], Deck | None] = {
+            (row, column): None
+            for row in range(10)
+            for column in range(10)
+        }
         for ship in ships:
             for deck in ship.decks:
-                self.field[deck.row][deck.column] = "■"
+                self.field[(deck.row, deck.column)] = deck
 
-    def fire(self, row: int, column: int) -> str:
+    def print_field(self) -> None:
+        for row in range(10):
+            cells = []
+            for column in range(10):
+                deck = self.field[(row, column)]
+                if deck is None:
+                    cells.append("~")
+                elif deck.is_alive:
+                    cells.append("■")
+                else:
+                    cells.append("☼")
+            print(" ".join(cells))
+
+    def fire(
+        self, location: tuple[int, int]
+    ) -> str:
+        row, column = location
         for ship in self.ships:
-            deck = ship.get_deck(row, column)
-            if deck is not None:
-                deck.is_alive = False
-                self.field[row][column] = "☼"
-                if all(not item.is_alive for item in ship.decks):
-                    return "Sunk!"
-                return "Hit!"
-        self.field[row][column] = "✕"
+            if ship.get_deck(row, column) is not None:
+                return ship.fire(row, column)
         return "Miss!"
 
 
