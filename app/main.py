@@ -1,4 +1,5 @@
 import random
+from collections import Counter
 
 
 class Deck:
@@ -50,7 +51,16 @@ class Battleship:
         ships: list[tuple[tuple[int, int], tuple[int, int]]],
     ) -> None:
         self.ships = [Ship(start, end) for start, end in ships]
+        self._validate_field()
         self.field: dict[tuple[int, int], Ship] = {}
+        for ship in self.ships:
+            for deck in ship.decks:
+                self.field[(deck.row, deck.column)] = ship
+
+    def _validate_field(self) -> None:
+        lengths = Counter(len(ship.decks) for ship in self.ships)
+        if lengths != Counter({4: 1, 3: 2, 2: 3, 1: 4}):
+            raise ValueError("Invalid fleet composition")
         occupied: set[tuple[int, int]] = set()
         for ship in self.ships:
             for deck in ship.decks:
@@ -66,7 +76,6 @@ class Battleship:
                             )
             for deck in ship.decks:
                 occupied.add((deck.row, deck.column))
-                self.field[(deck.row, deck.column)] = ship
 
     def print_field(self) -> None:
         for row in range(10):
